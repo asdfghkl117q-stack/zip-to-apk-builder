@@ -1,7 +1,0 @@
-node_modules/
-.DS_Store
-builder-server/uploads/
-builder-server/android-template/.gradle/
-builder-server/android-template/build/
-builder-server/android-template/app/build/
-output/
