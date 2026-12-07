@@ -1,0 +1,110 @@
+name: Install ZIP Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP into repository
+        shell: bash
+        run: |
+          python3 <<'PY'
+          import shutil
+          import stat
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          repo = Path.cwd()
+          archive = repo / "project-package.zip"
+          if not archive.is_file():
+              raise SystemExit(
+                  "ERROR: Upload project-package.zip to the repository root, "
+                  "then run this workflow again."
+              )
+
+          temp = repo / ".install-temp"
+          if temp.exists():
+              shutil.rmtree(temp)
+          temp.mkdir()
+
+          max_uncompressed = 300 * 1024 * 1024
+          max_entries = 12000
+          total = 0
+
+          with zipfile.ZipFile(archive) as zf:
+              entries = zf.infolist()
+              if len(entries) > max_entries:
+                  raise SystemExit("ERROR: ZIP contains too many files.")
+
+              for info in entries:
+                  name = info.filename.replace("\\", "/")
+                  rel = PurePosixPath(name)
+
+                  if rel.is_absolute() or ".." in rel.parts or not rel.parts:
+                      raise SystemExit(f"Unsafe path inside ZIP: {name}")
+                  if rel.parts[0] in (".git", ".install-temp"):
+                      raise SystemExit(f"Disallowed path inside ZIP: {name}")
+
+                  # Preserve all repository workflows. GITHUB_TOKEN with
+                  # contents:write cannot create/update workflow files.
+                  if rel.parts[0] == ".github":
+                      continue
+
+                  mode = info.external_attr >> 16
+                  if stat.S_ISLNK(mode):
+                      raise SystemExit(f"Symbolic links are not allowed: {name}")
+
+                  total += info.file_size
+                  if total > max_uncompressed:
+                      raise SystemExit("ERROR: Uncompressed ZIP exceeds 300 MB.")
+
+                  target = temp.joinpath(*rel.parts)
+                  if info.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                  else:
+                      target.parent.mkdir(parents=True, exist_ok=True)
+                      with zf.open(info) as src, target.open("wb") as dst:
+                          shutil.copyfileobj(src, dst)
+
+          entries = list(temp.iterdir())
+          source = temp
+          if len(entries) == 1 and entries[0].is_dir():
+              source = entries[0]
+
+          for item in source.iterdir():
+              if item.name == ".github":
+                  continue
+              destination = repo / item.name
+              if item.is_dir():
+                  if destination.exists() and not destination.is_dir():
+                      destination.unlink()
+                  shutil.copytree(item, destination, dirs_exist_ok=True)
+              else:
+                  if destination.exists() and destination.is_dir():
+                      shutil.rmtree(destination)
+                  shutil.copy2(item, destination)
+
+          shutil.rmtree(temp)
+          archive.unlink()
+          print("Project files extracted. Existing .github workflows were preserved.")
+          PY
+
+      - name: Commit installed project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No file changes to commit."
+          else
+            git commit -m "Install project files from ZIP"
+            git push
+          fi
