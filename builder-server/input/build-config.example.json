@@ -1,9 +1,0 @@
-{
-  "projectType": "web",
-  "appName": "لعبتي",
-  "packageName": "com.hasanza.mygame",
-  "versionName": "1.0",
-  "versionCode": 1,
-  "engineVersion": "4.3",
-  "buildType": "debug"
-}
