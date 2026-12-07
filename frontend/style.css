@@ -1,0 +1,21 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: system-ui, sans-serif; }
+body { margin: 0; background: #0b1220; color: #edf2f7; }
+.app { width: min(720px, 100%); margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; align-items: center; gap: 14px; margin: 12px 0 26px; }
+.logo { width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; background: #2563eb; font-weight: 900; letter-spacing: 1px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+header p, .panel p { color: #aab6c8; margin: 4px 0 14px; line-height: 1.7; }
+.panel { background: #151f31; border: 1px solid #29364c; border-radius: 18px; padding: 20px; margin: 14px 0; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+label:not(.file-button) { display: block; margin: 14px 0 7px; color: #d8e1ee; }
+input[type="text"] { width: 100%; padding: 13px; border: 1px solid #40506a; border-radius: 10px; background: #0d1728; color: white; font: inherit; }
+input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-button, button { display: inline-block; border: 0; border-radius: 11px; padding: 13px 18px; background: #2563eb; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.file-info, .status { color: #aab6c8; margin-top: 12px; overflow-wrap: anywhere; }
+small { display: block; color: #91a0b5; margin-top: 6px; }
+.note { border-color: #52627a; }
+.note strong { color: #facc15; }
+.status.error { color: #fca5a5; }
+.status.success { color: #86efac; }

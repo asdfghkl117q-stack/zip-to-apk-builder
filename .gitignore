@@ -1,0 +1,12 @@
+# Android build output
+.gradle/
+**/build/
+local.properties
+
+# User game uploads
+builder-server/input/project.zip
+builder-server/input/build-config.json
+
+# Python
+__pycache__/
+*.pyc
